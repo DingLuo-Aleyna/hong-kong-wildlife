@@ -1,0 +1,141 @@
+/* The observation form is a single field note. Keep all map styles isolated. */
+html[data-embed="my-map"] body { background: #f8f6e9; }
+html[data-embed="my-map"] .shell { padding: 0 0 12px; }
+html[data-embed="my-map"] #citizen-submit {
+  margin: 0;
+  padding: clamp(26px, 3vw, 42px);
+  border: 1px solid #cddbd0;
+  border-radius: 18px;
+  background: #fdfef9;
+  box-shadow: none;
+}
+#citizen-submit {
+  --note-ink: #294b3d;
+  --note-muted: #5b7062;
+  --note-rule: #d5dfd3;
+  font-family: "DM Sans", "Noto Sans TC", "PingFang TC", sans-serif;
+  color: var(--note-ink);
+  -webkit-font-smoothing: antialiased;
+}
+#citizen-submit [hidden] { display: none !important; }
+#citizen-submit .citizen-layout {
+  display: grid;
+  grid-template-columns: minmax(270px, .8fr) minmax(0, 1.35fr);
+  align-items: start;
+  column-gap: clamp(28px, 4vw, 56px);
+  row-gap: 28px;
+}
+#citizen-submit .observation-photo-column,
+#citizen-submit .observation-information { min-width: 0; }
+#citizen-submit .observation-panel-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 11px;
+  margin: 0 0 23px;
+  color: var(--note-ink);
+  font: 600 19px/1.5 "DM Sans", "Noto Sans TC", sans-serif;
+  letter-spacing: .025em;
+}
+#citizen-submit .observation-step {
+  color: #668375;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: .06em;
+}
+#citizen-submit .photo-uploader {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 260px;
+  aspect-ratio: 4 / 3;
+  padding: 22px;
+  border: 1.5px dashed #8eaa98;
+  border-radius: 9px;
+  background: #edf3eb;
+  color: #456d58;
+  transition: background-color .16s, border-color .16s;
+}
+#citizen-submit .photo-uploader:hover { background: #e5eee3; border-color: #406d54; }
+#citizen-submit .photo-uploader:focus-within { outline: 3px solid #84a48f; outline-offset: 4px; }
+#citizen-submit .photo-uploader input { z-index: 1; }
+#citizen-submit .photo-uploader.has-photo { padding: 10px; border-style: solid; }
+#citizen-submit .photo-preview { min-height: 0; height: 100%; max-height: 330px; border-radius: 4px; }
+#citizen-submit .upload-icon {
+  display: block;
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 17px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: #4e735b;
+}
+#citizen-submit .photo-placeholder strong { font-size: 17px; font-weight: 600; color: #365b46; }
+#citizen-submit .photo-placeholder small { margin-top: 11px; color: #576f5e; font-size: 13px; line-height: 1.8; }
+#citizen-submit .photo-clear { z-index: 2; font-size: 13px; padding: 8px 12px; border-radius: 6px; background: #284936f2; }
+#citizen-submit .photo-selection-info { margin: 10px 0 0; overflow-wrap: anywhere; font-size: 12px; line-height: 1.6; color: #4e6b58; }
+#citizen-submit .observation-photo-hint { margin: 16px 0 0; color: var(--note-muted); font-size: 14px; line-height: 1.85; }
+#citizen-submit .observation-care-note { display: flex; align-items: start; gap: 10px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--note-rule); }
+#citizen-submit .observation-care-note svg { flex: none; width: 27px; height: 27px; margin-top: 2px; color: #5c805f; }
+#citizen-submit .observation-care-note p { margin: 0; font-size: 13px; line-height: 1.8; color: var(--note-muted); }
+#citizen-submit .observation-care-note strong { display: block; margin-bottom: 3px; color: #3c5c45; font-size: 14px; font-weight: 500; }
+#citizen-submit .citizen-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 18px; }
+#citizen-submit .field { gap: 9px; min-width: 0; }
+#citizen-submit .field > label { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; color: #2b4c3b; font-size: 14px; font-weight: 500; line-height: 1.6; }
+#citizen-submit .field-requirement { color: #62776b; font-size: 12px; font-weight: 400; }
+#citizen-submit .field input:not([type="checkbox"]),
+#citizen-submit .field select,
+#citizen-submit .field textarea {
+  min-width: 0;
+  min-height: 47px;
+  padding: 11px 12px;
+  border: 1px solid #bdcdbf;
+  border-radius: 7px;
+  background: #fff;
+  color: #294938;
+  font: 400 15px/1.55 "DM Sans", "Noto Sans TC", sans-serif;
+  box-shadow: none;
+}
+#citizen-submit .field input::placeholder,
+#citizen-submit .field textarea::placeholder { color: #68766b; opacity: 1; }
+#citizen-submit .field input:focus,
+#citizen-submit .field select:focus,
+#citizen-submit .field textarea:focus { border-color: #537d60; outline: 3px solid #d9e8d9; outline-offset: 1px; box-shadow: none; }
+#citizen-submit .field input:disabled { cursor: not-allowed; background: #eff3ed; }
+#citizen-submit .field textarea { min-height: 98px; resize: vertical; }
+#citizen-submit .field-hint { font-size: 12px; line-height: 1.65; color: var(--note-muted); }
+#citizen-submit .unknown-toggle.field,
+#citizen-submit .consent-row.field { flex-direction: row; align-items: flex-start; gap: 10px; line-height: 1.8; cursor: pointer; }
+#citizen-submit .unknown-toggle.field { margin-top: -9px; font-size: 14px; color: #405f49; }
+#citizen-submit .unknown-toggle input,
+#citizen-submit .consent-row input { flex: 0 0 auto; width: 18px; height: 18px; margin: 4px 0 0; accent-color: #315e49; cursor: pointer; }
+#citizen-submit .species-field.disabled { opacity: 1; }
+#citizen-submit .species-field.disabled > label { color: #5b7062; }
+#citizen-submit .observation-submit-area { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px; padding-top: 25px; border-top: 1px solid var(--note-rule); }
+#citizen-submit .observation-consent .observation-panel-heading { margin-bottom: 13px; }
+#citizen-submit .consent-row { max-width: 65ch; color: #405b48; font-size: 13px; }
+#citizen-submit .consent-row small { display: block; margin-top: 5px; color: var(--note-muted); font-size: 12px; line-height: 1.7; }
+#citizen-submit .citizen-actions { grid-column: auto; display: flex; flex-direction: column; align-items: stretch; gap: 9px; width: 180px; }
+#citizen-submit .submit-button { min-height: 49px; padding: 13px 24px; border-radius: 7px; background: #315e49; font-size: 15px; font-weight: 500; letter-spacing: .04em; box-shadow: none; }
+#citizen-submit .submit-button:hover { background: #264d39; }
+#citizen-submit .submit-button:disabled { opacity: .65; }
+#citizen-submit button:focus-visible { outline: 3px solid #84a48f; outline-offset: 4px; }
+#citizen-submit .form-error { min-height: 0; color: #8b3e2c; font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
+#citizen-submit .form-error:empty { display: none; }
+#citizen-submit .submission-status { grid-column: 1 / -1; border-color: #b8cfba; border-radius: 8px; background: #eef5e9; padding: 18px 20px; font-size: 14px; line-height: 1.9; overflow-wrap: anywhere; }
+#citizen-submit .submission-status strong { margin-bottom: 7px; font-size: 17px; }
+#citizen-submit .submission-status small { font-size: 12px; }
+#citizen-submit .citizen-footnote { max-width: 78ch; margin: 23px 0 0; padding: 0; border: 0; color: var(--note-muted); font-size: 12px; line-height: 1.85; }
+@media (max-width: 800px) {
+  #citizen-submit .citizen-layout { grid-template-columns: minmax(230px, .8fr) minmax(0, 1.2fr); column-gap: 26px; }
+  #citizen-submit .citizen-fields { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 620px) {
+  #citizen-submit .citizen-layout { grid-template-columns: minmax(0, 1fr); }
+  #citizen-submit .photo-uploader { aspect-ratio: 4 / 3; min-height: 220px; }
+  #citizen-submit .observation-submit-area { grid-template-columns: minmax(0, 1fr); }
+  #citizen-submit .citizen-actions { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #citizen-submit .photo-uploader { transition: none; }
+}

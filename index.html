@@ -1,13 +1,848 @@
 <!doctype html>
 <html lang="zh-Hant">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="refresh" content="0; url=/map/">
-    <title>香港野生鄰居</title>
-  </head>
-  <body>
-    <p>正在前往香港野生鄰居地圖……</p>
-    <p><a href="/map/">如果沒有自動跳轉，請點擊這裡。</a></p>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbfcf7">
+  <title>我家附近的「牠們」</title>
+  <link rel="stylesheet" href="./共用/fonts/chiron-sung-hk/css/vf.css">
+  <style>
+    @font-face {
+      font-family: "Xiaolai";
+      src: url("./共用/fonts/xiaolai-400.woff2") format("woff2");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: light;
+      --ink: #202820;
+      --green: #315d3d;
+      --paper: #fbfcf7;
+      --line: rgba(32, 40, 32, .78);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { min-width: 320px; min-height: 100%; margin: 0; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      overflow-x: hidden;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "Arial Rounded MT Bold", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .landing {
+      position: relative;
+      display: flex;
+      min-height: 100vh;
+      min-height: 100svh;
+      flex-direction: column;
+      isolation: isolate;
+      overflow: hidden;
+      background: #fbfcf7;
+    }
+
+    .landing::before {
+      position: absolute;
+      z-index: -2;
+      inset: 0;
+      content: "";
+      background-image: linear-gradient(180deg, rgba(251, 252, 247, .16) 0%, rgba(251, 252, 247, 0) 42%, rgba(251, 252, 247, .04) 100%), url("./首頁/title_background.png");
+      background-position: center, center bottom;
+      background-size: cover;
+      background-repeat: no-repeat;
+    }
+
+    .landing::after {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      content: "";
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(255,255,255,.56), transparent 16%, transparent 77%, rgba(255,255,255,.12));
+    }
+
+    .site-header {
+      position: relative;
+      z-index: 5;
+      display: grid;
+      width: min(100% - 64px, 1430px);
+      min-height: 92px;
+      margin-inline: auto;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 30px;
+    }
+
+
+
+
+
+
+
+
+
+    .main-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(22px, 3vw, 52px);
+    }
+
+    .main-nav .nav-item,
+    .hero-subtitle {
+      color: #333b33;
+      font-family: inherit;
+      font-weight: 720;
+      letter-spacing: .035em;
+    }
+
+    .main-nav .nav-item {
+      position: relative;
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      font-size: 15px;
+      white-space: nowrap;
+      transition: color .18s ease, transform .18s ease;
+    }
+
+    .main-nav a.nav-item { color: inherit; text-decoration: none; }
+
+
+
+    .menu-toggle {
+      display: none;
+      width: 46px;
+      height: 46px;
+      justify-self: end;
+      border: 1.5px solid var(--line);
+      border-radius: 50%;
+      color: var(--ink);
+      background: rgba(255,255,255,.86);
+      cursor: pointer;
+    }
+
+    .menu-toggle svg { width: 21px; height: 21px; }
+
+    .scroll-cue {
+      align-self: center;
+      display: grid;
+      justify-items: center;
+      gap: 3px;
+      margin: 0 0 max(18px, 3svh, env(safe-area-inset-bottom));
+      color: #333b33;
+      font-size: clamp(14px, 1.1vw, 17px);
+      font-weight: 720;
+      letter-spacing: .12em;
+      text-indent: .12em;
+      text-shadow: 0 0 4px white, 0 0 9px white;
+      text-decoration: none;
+      pointer-events: auto;
+    }
+
+    .journey-section {
+      position: relative;
+      display: flex;
+      min-height: 100svh;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(34px, 5vw, 72px) clamp(22px, 5vw, 76px) 28px;
+      scroll-margin-top: 0;
+      background: #edf3e9;
+    }
+
+    .journey-section--atlas { background: #fbfcf7; }
+    .journey-section--atlas .journey-heading { text-align: center; }
+    .journey-section--neighborhood { background: #f8f6e9; }
+    .journey-section--my-map { background: #f8f6e9; }
+
+    .journey-heading {
+      width: min(100%, 1500px);
+      margin: 0 auto 18px;
+      color: #293c31;
+    }
+
+    .journey-heading .chapter {
+      display: block;
+      margin-bottom: 8px;
+      color: #68816e;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .16em;
+    }
+
+    .journey-heading h2 {
+      margin: 0;
+      font-family: "Xiaolai", "Chiron Sung HK WS", "Songti TC", serif;
+      font-size: clamp(30px, 3.3vw, 48px);
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: .025em;
+    }
+
+    .journey-heading p {
+      margin: 8px 0 0;
+      color: #67796b;
+      font-size: clamp(13px, 1.2vw, 16px);
+      line-height: 1.65;
+    }
+
+    .journey-frame {
+      display: block;
+      width: min(100%, 1600px);
+      margin: 0 auto;
+      border: 1px solid rgba(49, 79, 59, .16);
+      border-radius: 24px;
+      background: #fffdf6;
+      box-shadow: 0 15px 48px rgba(38, 63, 46, .12);
+    }
+
+    .atlas-frame { height: clamp(570px, 70svh, 800px); }
+    @media (min-width: 900px) {
+      .journey-section--atlas {
+        padding: clamp(22px, 3.4vh, 46px) clamp(22px, 3.3vw, 64px) 28px;
+        min-height: calc(100svh - var(--nav-height));
+      }
+      .journey-section--atlas .journey-heading { width: 100%; }
+      .journey-frame.atlas-frame {
+        width: 100%;
+        height: clamp(510px, calc(100svh - 246px), 900px);
+        box-shadow: none;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+      }
+    }
+    .journey-frame.neighborhood-frame {
+      height: clamp(600px, 76svh, 850px);
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      background: transparent;
+    }
+    .journey-section--my-map .journey-heading { width: min(100%, 1200px); margin-bottom: 24px; }
+    .journey-frame.my-map-frame {
+      width: min(100%, 1200px);
+      height: 850px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+
+
+
+
+    .scroll-cue svg {
+      filter: drop-shadow(0 1px 2px white);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .scroll-cue svg { animation: cue-down 2s ease-in-out infinite; }
+      @keyframes cue-down { 50% { transform: translateY(5px); } }
+    }
+
+    .hero {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      width: min(100% - 36px, 900px);
+      flex: 1 0 auto;
+      align-items: flex-start;
+      justify-content: center;
+      margin: 0 auto;
+      padding: clamp(44px, 9vh, 112px) 0 clamp(32px, 6vh, 72px);
+      text-align: center;
+    }
+
+    .hero-animals {
+      container-type: size;
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* Each strip has five equal cells. The fifth is also the reduced-motion pose. */
+    .hero-animal {
+      background-position: 100% 0;
+      background-size: 500% 100%;
+      background-repeat: no-repeat;
+      position: absolute;
+      display: block;
+      height: auto;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .hero-animal--bird {
+      top: 48.2%;
+      left: 15.1%;
+      width: clamp(86px, 8.6vw, 128px);
+      aspect-ratio: 1;
+      background-image: url("./首頁/bird-flight.png");
+    }
+    .hero-animal--butterfly {
+      aspect-ratio: 98 / 107;
+      background-image: url("./首頁/butterfly-flight.png");
+      /* Match the bottom-aligned 1280 × 720 cover image and anchor the feet at (167, 599). */
+      --scene-width: max(100cqw, 100cqh * 16 / 9);
+      left: calc((100% - var(--scene-width)) * var(--scene-x, .5) + var(--scene-width) * 167 / 1280);
+      bottom: calc(var(--scene-width) * 121 / 1280);
+      transform: translate(-59%, 7%);
+      width: clamp(52px, 5.1vw, 76px);
+    }
+    .hero-animal--squirrel {
+      top: 80.5%;
+      left: 33.2%;
+      width: calc(clamp(88px, 9.2vw, 138px) * 168 / 143);
+      /* The running tail needs more room on both sides of the standing pose. */
+      aspect-ratio: 168 / 151;
+      transform: translateX(-7.44%);
+      background-image: url("./首頁/squirrel-run.png");
+    }
+    .hero-animal--boar {
+      top: 68.1%;
+      left: 44.1%;
+      width: clamp(180px, 18vw, 270px);
+      aspect-ratio: 352 / 217;
+      background-image: url("./首頁/boar-walk.png");
+    }
+    .hero-animal--gecko {
+      top: 84.6%;
+      left: 71.2%;
+      width: clamp(96px, 9.7vw, 145px);
+      aspect-ratio: 174 / 99;
+      background-image: url("./首頁/gecko-run.png");
+    }
+
+    /* One entrance per visit. Paired stops hold each of the five landings.
+       Use individual translate so the butterfly keeps its flower anchor. */
+    @media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+      .scroll-cue svg { animation-iteration-count: 3; }
+
+      .hero-animal--bird {
+        animation: bird-flight 3.6s ease-in-out .8s backwards,
+                   bird-takeoff .8s step-end,
+                   bird-beat .36s step-end .8s 10;
+      }
+
+      .hero-animal--butterfly {
+        transform-origin: 59% 93%;
+        animation: butterfly-landing 5.4s ease-in-out .36s backwards,
+                   butterfly-beat .42s step-end .36s 11 backwards,
+                   butterfly-touch .78s step-end 4.98s;
+      }
+
+      .hero-animal--squirrel {
+        animation: squirrel-run 3.6s ease-in-out .28s backwards,
+                   squirrel-hop .72s linear .28s 5,
+                   squirrel-feet .72s step-end .28s 5 backwards,
+                   squirrel-rise .84s step-end 3.88s;
+      }
+
+      .hero-animal--boar {
+        animation: boar-walk 5.4s cubic-bezier(.32,.16,.62,1) .08s backwards,
+                   boar-stride 1.08s steps(4, end) .08s 5 backwards;
+      }
+
+      .hero-animal--gecko {
+        animation: gecko-run 4s ease-in-out .55s backwards,
+                   gecko-feet .8s step-end .55s 5 backwards,
+                   gecko-pause .96s step-end 4.55s;
+      }
+
+      @keyframes bird-takeoff {
+        0%  { background-position-x: 0%; }
+        73% { background-position-x: 25%; }
+      }
+
+      @keyframes bird-beat {
+        0%, 50% { background-position-x: 50%; }
+        25%     { background-position-x: 75%; }
+        75%     { background-position-x: 100%; }
+      }
+
+      @keyframes bird-flight {
+        0%        { translate: -13.5cqw -9cqh; }
+        15%, 20%  { translate: -10cqw -15cqh; }
+        35%, 40%  { translate: -7.5cqw -11cqh; }
+        55%, 60%  { translate: -4cqw -12.5cqh; }
+        75%, 80%  { translate: -1.5cqw -4.5cqh; }
+        100%      { translate: 0 0; }
+      }
+
+      @keyframes butterfly-beat {
+        0%       { background-position-x: 0%; }
+        25%, 75% { background-position-x: 25%; }
+        50%      { background-position-x: 50%; }
+      }
+
+      @keyframes butterfly-touch {
+        0%, 60% { background-position-x: 75%; }
+        35%     { background-position-x: 25%; }
+      }
+
+      @keyframes butterfly-landing {
+        0%       { translate: -7cqw -16cqh; }
+        16%, 20% { translate: -5cqw -20cqh; }
+        36%, 40% { translate: -3.6cqw -12cqh; }
+        56%, 60% { translate: -.8cqw -14cqh; }
+        76%, 80% { translate: 1.2cqw -7cqh; }
+        90%      { translate: 0 0; }
+        95%      { translate: 0 -2cqh; }
+        100%     { translate: 0 0; }
+      }
+
+      @keyframes squirrel-run {
+        0%        { translate: -16cqw -4cqh; }
+        12%, 20%  { translate: -12cqw -3.2cqh; }
+        32%, 40%  { translate: -9.5cqw -2.7cqh; }
+        52%, 60%  { translate: -6cqw -1.5cqh; }
+        72%, 80%  { translate: -2.5cqw -.8cqh; }
+        92%, 100% { translate: 0 0; }
+      }
+
+      @keyframes squirrel-hop {
+        0%        { transform: translateX(-7.44%); animation-timing-function: ease-out; }
+        30%       { transform: translate(-7.44%, -2.6cqh); animation-timing-function: ease-in; }
+        60%, 100% { transform: translateX(-7.44%); }
+      }
+
+      @keyframes squirrel-feet {
+        0%, 55% { background-position-x: 25%; }
+        8%      { background-position-x: 0%; }
+      }
+
+      @keyframes squirrel-rise {
+        0%  { background-position-x: 50%; }
+        48% { background-position-x: 75%; }
+      }
+
+      @keyframes boar-walk {
+        0%       { translate: 26cqw 3.5cqh; }
+        16%, 20% { translate: 20.5cqw 3cqh; }
+        36%, 40% { translate: 15cqw 2.4cqh; }
+        56%, 60% { translate: 10cqw 1.6cqh; }
+        76%, 80% { translate: 4.5cqw .9cqh; }
+        96%, 100% { translate: 0 0; }
+      }
+
+      @keyframes boar-stride {
+        0% { background-position-x: 0%; }
+        80%, 100% { background-position-x: 100%; }
+      }
+
+      @keyframes gecko-run {
+        0%        { translate: 19cqw .5cqh; }
+        12%, 20%  { translate: 15cqw -.6cqh; }
+        32%, 40%  { translate: 11.6cqw .4cqh; }
+        52%, 60%  { translate: 7cqw -.3cqh; }
+        72%, 80%  { translate: 4cqw .5cqh; }
+        92%, 100% { translate: 0 0; }
+      }
+
+      @keyframes gecko-feet {
+        0%, 30%  { background-position-x: 0%; }
+        15%, 45% { background-position-x: 25%; }
+      }
+
+      @keyframes gecko-pause {
+        0%, 72% { background-position-x: 50%; }
+        48%     { background-position-x: 75%; }
+      }
+    }
+
+    .hero-content { width: 100%; transform: translateX(clamp(16px, 5vw, 72px)); }
+
+    .hero-subtitle {
+      margin: 22px 0 0;
+      font-size: clamp(19px, 2.15vw, 26px);
+      line-height: 1.6;
+    }
+
+    h1 {
+      margin: 0;
+      color: #20271f;
+      font-family: "Xiaolai", "Chiron Sung HK WS", "Songti TC", serif;
+      font-size: clamp(42px, 6.2vw, 84px);
+      font-weight: 400;
+      letter-spacing: .015em;
+      line-height: 1.16;
+      text-wrap: balance;
+      text-shadow: 0 2px 0 rgba(255,255,255,.32);
+    }
+
+    button:focus-visible {
+      outline: 3px solid #d79748;
+      outline-offset: 4px;
+    }
+
+    @media (max-width: 1040px) {
+      .site-header { width: min(100% - 44px, 1430px); gap: 18px; }
+
+
+      .main-nav { gap: 22px; }
+      .main-nav .nav-item { font-size: 14px; }
+      .hero { padding-top: 8vh; }
+    }
+
+    @media (max-width: 760px) {
+      .site-header {
+        width: calc(100% - 34px);
+        min-height: 76px;
+        grid-template-columns: 1fr auto;
+      }
+
+
+
+
+      .menu-toggle { display: grid; place-items: center; }
+
+      .main-nav {
+        position: absolute;
+        top: 67px;
+        right: 0;
+        left: 0;
+        display: none;
+        align-items: stretch;
+        gap: 4px;
+        padding: 10px;
+        border: 1px solid rgba(41, 54, 42, .16);
+        border-radius: 20px;
+        background: rgba(255,255,255,.96);
+        box-shadow: 0 15px 35px rgba(36, 51, 38, .12);
+        backdrop-filter: blur(12px);
+      }
+
+      .main-nav.is-open { display: flex; flex-direction: column; }
+      .main-nav .nav-item { min-height: 46px; padding: 0 14px; font-size: 15px; }
+
+      .hero {
+        width: calc(100% - 34px);
+        padding: clamp(54px, 10vh, 94px) 0 clamp(32px, 6vh, 64px);
+      }
+
+      h1 { max-width: 590px; margin-inline: auto; font-size: clamp(38px, 9.3vw, 62px); letter-spacing: .015em; }
+      .hero-content { transform: translateX(clamp(12px, 4vw, 28px)); }
+      .landing::before { background-position: center, 51% bottom; }
+      .hero-animal--bird { top: 48%; left: 12%; width: 82px; }
+      .hero-animal--butterfly { --scene-x: .51; width: 48px; }
+      .hero-animal--squirrel { top: 81.5%; left: 26%; width: 82px; }
+      .hero-animal--boar { top: 71%; left: 43%; width: 160px; }
+      .hero-animal--gecko { top: 86.5%; left: 74%; width: 88px; }
+    }
+
+    @media (max-width: 420px) {
+      .hero { padding-top: 48px; padding-bottom: 32px; }
+      .hero-content { transform: translateX(10px); }
+      h1 { font-size: clamp(36px, 10vw, 46px); }
+      .hero-animal--bird { top: 51%; left: 8%; width: 68px; }
+      .hero-animal--butterfly { width: 40px; }
+      .hero-animal--squirrel { top: 83.5%; left: 21%; width: 68px; }
+      .hero-animal--boar { top: 73%; left: 40%; width: 135px; }
+      .hero-animal--gecko { top: 89%; left: 73%; width: 75px; }
+    }
+
+    @media (max-width: 760px) {
+      .journey-section { min-height: auto; padding: 38px 14px 24px; }
+      .journey-heading { margin-bottom: 13px; }
+      .journey-heading h2 { font-size: clamp(27px, 7vw, 38px); }
+      .journey-frame { border-radius: 17px; }
+      .atlas-frame { height: 76svh; min-height: 570px; }
+      .neighborhood-frame { height: 78svh; min-height: 610px; }
+      .my-map-frame { height: 1120px; }
+    }
+
+    @media (max-height: 690px) and (min-width: 761px) {
+      .site-header { min-height: 74px; }
+      .hero { padding-top: 34px; padding-bottom: 32px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+      .site-header::before { content: ""; }
+  </style>
+  <link rel="stylesheet" href="./扭蛋機/scene.css?v=20261220-source-links">
+  <script defer src="./扭蛋機/mixer.js"></script>
+  <script defer src="./扭蛋機/species-data.js?v=20261220-species-csv"></script>
+  <script defer src="./扭蛋機/scene.js?v=20261220-source-links"></script>
+  <style>
+    #gacha-name {
+      font-family: "Xiaolai", "Chiron Sung HK WS", "Songti TC", serif;
+      font-size: clamp(30px, 3.3vw, 48px);
+      font-weight: 400;
+      line-height: 1.3;
+      letter-spacing: .025em;
+      color: var(--ink);
+      text-indent: 0;
+      height: auto;
+    }
+  </style>
+  <style>
+    @media (min-width: 761px) {
+      html { --nav-height: 50px; scroll-padding-top: var(--nav-height); }
+      .landing { padding-top: 92px; }
+      body > .site-header {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 10000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        height: var(--nav-height);
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        background: #fcfdf7;
+      }
+      .site-header::before { display: none; }
+      .site-header .main-nav { height: 100%; align-items: center; }
+      .main-nav .nav-item { display: inline-flex; align-items: center; min-height: 0; height: 100%; padding-block: 0; }
+      #atlas-section, #neighborhood-section, #gacha, #my-map-section { scroll-margin-top: 0; }
+    }
+    @media (min-width: 761px) and (max-height: 690px) {
+      .landing { padding-top: 74px; }
+    }
+    @media (max-width: 760px) {
+      body > .site-header { position: absolute; inset: 0 0 auto; }
+      .landing { padding-top: 76px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./共用/favorites.css">
+</head>
+<body>
+  <header class="site-header">
+      
+
+      <nav class="main-nav" id="main-nav" aria-label="主選單">
+        <a class="nav-item" href="#top">首頁</a>
+        <a class="nav-item" href="#atlas-section">野生動物地圖</a>
+        <a class="nav-item" href="#neighborhood-section">全港尋寶圖</a>
+        <button type="button" class="nav-item" id="visit-gacha" aria-controls="gacha">扭蛋機</button>
+        <a class="nav-item" href="#my-map-section">我的地圖</a>
+      </nav>
+
+      <button class="menu-toggle" type="button" aria-label="打開主選單" aria-controls="main-nav" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+  <div class="landing" id="top">
+
+    <div class="hero-animals" aria-hidden="true">
+      <div class="hero-animal hero-animal--bird"></div>
+      <div class="hero-animal hero-animal--gecko"></div>
+      <div class="hero-animal hero-animal--butterfly"></div>
+      <div class="hero-animal hero-animal--squirrel"></div>
+      <div class="hero-animal hero-animal--boar"></div>
+    </div>
+
+    <main class="hero">
+      <div class="hero-content">
+        <h1>我家附近的「牠們」</h1>
+        <p class="hero-subtitle">香港野生動物交互地圖</p>
+      </div>
+    </main>
+    <a class="scroll-cue" href="#atlas-section" aria-label="向下探索香港野生動物地圖">
+      向下滑動
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3v17m-7-7 7 7 7-7" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </div>
+
+  <section class="journey-section journey-section--atlas" id="atlas-section" aria-labelledby="atlas-section-title">
+    <div class="journey-heading">
+      <span class="chapter">01／</span>
+      <h2 id="atlas-section-title">野生動物地圖</h2>
+      <p>點擊照片或者搜尋物種出沒紀錄，認識香港的野生動物們。</p>
+    </div>
+    <iframe class="journey-frame atlas-frame" src="./全港生物地圖/index.html?embed=atlas&v=organized1" title="香港野生生物分布互動地圖" loading="eager"></iframe>
+    
+  </section>
+
+  <section class="journey-section journey-section--neighborhood" id="neighborhood-section" aria-labelledby="neighborhood-section-title">
+    <div class="journey-heading">
+      <span class="chapter">02／</span>
+      <h2 id="neighborhood-section-title">全港尋寶圖</h2>
+      <p>選一個港鐵站，開始探索附近3公里範圍內的野生動物。</p>
+    </div>
+    <iframe class="journey-frame neighborhood-frame" src="./街區探索/treasure/index.html?embed=journey&v=organized1" title="大圍、沙田與火炭街區尋寶圖" loading="lazy"></iframe>
+    
+  </section>
+
+  <section class="wild" id="gacha" aria-label="野生扭蛋機" data-state="ready">
+    <div class="wild-stage">
+      <div class="gacha-copy">
+        <div class="wild-heading">
+          <p class="wild-edition">03／</p>
+          <h2 id="gacha-name" tabindex="-1">扭蛋機</h2>
+        </div>
+        <div class="gacha-prompt">
+          <p id="gacha-hint" role="status">轉動旋鈕，了解一種野生動物。</p>
+          <button type="button" id="gacha-draw" class="wild-cta">
+            <svg class="wild-icon" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 11A9 9 0 1 1 6 19M3 5l.6 7 6-2"/></svg>
+            <span>扭一顆</span>
+          </button>
+        </div>
+      </div>
+      <div class="dispenser">
+        <div class="machine-shadow"></div>
+        <div class="housing">
+          <img class="enamel" src="./扭蛋機/machine.webp" alt="薄荷綠扭蛋機，玻璃罩裡裝着彩色動植物扭蛋" draggable="false" width="512" height="660">
+          <canvas class="bowl" width="1024" height="590" aria-hidden="true"></canvas>
+          <div class="glint" aria-hidden="true"></div>
+          <div class="tunnel-glow"></div>
+          <button id="gacha-dial" aria-label="順時針轉動旋鈕抽取扭蛋" aria-describedby="gacha-hint" type="button"><img src="./扭蛋機/dial.webp" alt="" draggable="false"></button>
+        </div>
+        <div class="ball-shadow"></div>
+        <button type="button" id="gacha-ball" aria-label="打開扭蛋" disabled hidden>
+          <span class="shell upper"></span><span class="shell lower"></span>
+          <svg class="rays" viewBox="0 0 64 77" aria-hidden="true"><path d="M3 33 14 4Q25-1 29 10L11 36ZM19 43 46 18Q57 18 57 33L26 51ZM29 59l30-7q6 7 1 18L29 68Z"/></svg>
+        </button>
+        <div class="burst" aria-hidden="true"></div>
+        <svg class="flecks" aria-hidden="true" viewBox="0 0 512 860">
+          <g fill="#ffd165" stroke="#754526" stroke-width="2.6" stroke-linejoin="round">
+            <path d="M66 174q1 22 18 24-16 2-19 23-1-21-18-23 18-4 19-24Z"/>
+            <path d="M445 155q0 12 11 15-11 3-12 16-2-14-12-17 11-1 13-14Z"/>
+            <path d="M471 300q1 16 14 19-13 3-15 19-2-17-14-19 12-3 15-19Z"/>
+          </g>
+          <g stroke="#794627" stroke-width="2.4" fill="#ffbf37" stroke-linejoin="round">
+            <path d="M43 482q2-6 10-5l11 22-6 3Z M26 511l28 5-1 8-29-1q-4-6 2-12Z M33 548l21-11 3 5-17 14q-6-1-7-8Z"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <dialog id="gacha-journal" aria-labelledby="journal-title">
+      <div class="paper">
+        <button class="close-paper" aria-label="關閉" type="button"><svg class="wild-icon" viewBox="0 0 26 26" aria-hidden="true"><path d="m6 6 14 14M20 6 6 20"/></svg></button>
+        <p id="journal-index"></p>
+        <div id="journal-picture">
+          <img id="journal-photo" alt="" decoding="async" referrerpolicy="no-referrer" hidden>
+          <p id="journal-photo-status" role="status">照片載入中…</p>
+        </div>
+        <div class="journal-content">
+          <h3 id="journal-title"></h3>
+          <p id="journal-scientific"></p>
+          <p id="journal-fact"></p>
+          <p id="journal-attribution" hidden></p>
+          <p class="journal-source">物種資料：<a href="https://www.inaturalist.org/" target="_blank" rel="noopener">iNaturalist</a></p>
+          <div class="paper-actions">
+            <button type="button" id="another" class="wild-cta">再扭一顆</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+  </section>
+
+  
+
+  <section class="journey-section journey-section--my-map" id="my-map-section" aria-labelledby="my-map-section-title">
+    <div class="journey-heading">
+      <span class="chapter">04／</span>
+      <h2 id="my-map-section-title">我的地圖</h2>
+      <p>上傳照片，製作你專屬的野生動物紀錄冊。</p>
+    </div>
+    <iframe class="journey-frame my-map-frame" src="./全港生物地圖/index.html?embed=my-map&v=organized1" title="上傳野生動物偶遇紀錄" loading="lazy"></iframe>
+  </section>
+
+  <script>
+    const menuButton = document.querySelector('.menu-toggle');
+    const mainNav = document.querySelector('#main-nav');
+
+    function setMenuOpen(isOpen) {
+      mainNav.classList.toggle('is-open', isOpen);
+      menuButton.setAttribute('aria-expanded', String(isOpen));
+      menuButton.setAttribute('aria-label', isOpen ? '關閉主選單' : '打開主選單');
+    }
+
+    menuButton.addEventListener('click', () => {
+      setMenuOpen(menuButton.getAttribute('aria-expanded') !== 'true');
+    });
+
+    mainNav.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener('click', () => setMenuOpen(false));
+    });
+
+    const journeyFrames = [...document.querySelectorAll('.journey-frame')];
+    window.addEventListener('message', event => {
+      const frame = document.querySelector('.my-map-frame');
+      if (event.origin !== location.origin || event.source !== frame?.contentWindow || event.data?.type !== 'wildhk-observation-size') return;
+      const height = Number(event.data.height);
+      if (Number.isFinite(height) && height > 0) frame.style.height = Math.ceil(height) + 'px';
+    });
+    window.addEventListener('message', event => {
+      if (event.origin !== window.location.origin || event.data?.type !== 'wildhk-journey-scroll') return;
+      if (!journeyFrames.some(frame => frame.contentWindow === event.source)) return;
+      const delta = Number(event.data.deltaY);
+      if (Number.isFinite(delta)) window.scrollBy(0, delta);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('.site-header')) setMenuOpen(false);
+    });
+  </script>
+  <script>
+    (() => {
+      const desktop = matchMedia('(min-width: 761px)');
+      const header = document.querySelector('.site-header');
+      const items = [...header.querySelectorAll('.nav-item')].map(link => ({
+        link,
+        section: document.getElementById(link.hash?.slice(1) || link.getAttribute('aria-controls'))
+      })).filter(item => item.section);
+      let active;
+      function followSection() {
+        if (!desktop.matches) return;
+        const line = Math.max(70, window.innerHeight * .25);
+        const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+        const current = atEnd ? items.at(-1) : items.filter(item => item.section.getBoundingClientRect().top <= line).at(-1);
+        if (active === current) return;
+        active?.link.removeAttribute('aria-current');
+        current?.link.setAttribute('aria-current', 'location');
+        active = current;
+      }
+      window.addEventListener('scroll', followSection, { passive: true });
+      window.addEventListener('resize', followSection);
+      window.addEventListener('pageshow', followSection);
+      followSection();
+    })();
+  </script>
+  <button id="saved-tab" type="button" aria-haspopup="dialog" aria-controls="saved-book">
+    <svg class="saved-avatar" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <circle cx="24" cy="24" r="24" fill="#dfebd0"/>
+      <g stroke="#354536" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#d59765" d="M11 23C7 18 8 10 11 6Q16 7 20 15Q24 14 28 15Q32 7 37 6C40 10 41 18 37 23Q43 27 40 33C36 42 12 42 8 33Q5 27 11 23Z"/>
+        <path d="M12 12Q12 15 14 18M36 12Q36 15 34 18" stroke="#f9d4ad" stroke-width="3"/>
+        <path fill="#fff4d9" stroke="none" d="M9 29Q14 24 20 29L24 31L28 29Q34 24 39 29C41 41 7 41 9 29Z"/>
+        <path d="M16 23V24.5M32 23V24.5" stroke-width="3.4"/>
+        <path fill="#354536" d="M21.7 28Q24 27 26.3 28L24 30Z"/>
+        <path d="M24 30V32M20 33Q22 34 24 32Q26 34 28 33" fill="none" stroke-width="1.65"/>
+      </g>
+    </svg>我的收藏
+  </button>
+  <dialog id="saved-book" aria-labelledby="saved-title">
+    <header>
+      <h2 id="saved-title">我的收藏</h2>
+      <span id="saved-size"></span>
+      <button id="saved-close" type="button" aria-label="關閉收藏" autofocus>×</button>
+    </header>
+    <ul id="saved-animals"></ul>
+  </dialog>
+  <script src="./共用/favorites.js?v=20261219-no-station"></script>
+</body>
 </html>

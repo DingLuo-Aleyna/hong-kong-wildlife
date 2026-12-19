@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>街區尋寶圖 · 野生香港</title>
+  <script>document.documentElement.dataset.embed=new URLSearchParams(location.search).get('embed')||'';</script>
+  <link rel="stylesheet" href="../../共用/leaflet/leaflet.css">
+  <link rel="stylesheet" href="atlas.css?v=organized1">
+  <script defer src="../../共用/leaflet/leaflet.js"></script>
+  <script defer src="../mtr-stations.js"></script>
+  <script defer src="../../共用/hong-kong-geometry.js"></script>
+  <script defer src="../../共用/supabase-config.js"></script>
+  <script defer src="atlas.js?v=organized1"></script>
+</head>
+<body>
+  <main class="explorer explorer--intro">
+    <aside>
+      <div class="brand"><svg viewBox="0 0 46 36" aria-hidden="true"><path d="M6 26C-1 26 0 19 5 18Q5 9 16 10C20-1 36 1 37 11C47 12 47 26 38 26Z" stroke="currentColor" stroke-width="2.5" fill="none"/><path d="M10 30Q22 34 34 30" stroke="#7bb1cd" stroke-width="2" fill="none"/></svg>野生香港</div>
+      <div class="intro">
+        <h1 id="page-title">全港尋寶圖</h1>
+        <p id="lead">正在整理全港的生物足跡…</p>
+      </div>
+      <section>
+        <div class="progress" hidden><strong id="section-title">全港總覽</strong><span id="count" role="status">96站</span></div>
+        <div id="list"><div class="loading">選擇一條港鐵綫和車站，展開附近 3 公里的探索線索。</div></div>
+      </section>
+      <div class="bottom">
+        <button id="again" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4v6h-6M3 20v-6h6M4 9A8.5 8.5 0 0 1 20 8M20 15a8.5 8.5 0 0 1-16 1"/></svg>換一批發現</button>
+        <div class="foot"><button id="library">我的收藏 <b id="total"></b></button><button id="about">資料與圖例</button></div>
+      </div>
+    </aside>
+    <section class="canvas" aria-label="香港全境手繪生物尋寶地圖">
+      <div id="map" aria-label="香港全境生物探索地圖"></div>
+      <div class="map-toolbar" aria-label="選擇港鐵站">
+        <div class="toolbar-copy"><strong id="toolbar-title">從一站開始</strong></div>
+        <label class="visually-hidden" for="line-select">選擇港鐵綫</label>
+        <select id="line-select"><option value="">選擇港鐵綫</option></select>
+        <label class="visually-hidden" for="station-select">選擇車站</label>
+        <select id="station-select" disabled><option value="">先選港鐵綫</option></select>
+        <button id="overview" type="button" disabled>開始探索</button>
+      </div>
+      <div class="compass" aria-hidden="true">N
+        <svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="24" fill="#fff9e7" fill-opacity=".76"/><path d="M3 35H67M35 3V67M17 17L53 53M17 53L53 17"/><path d="M35 4L44 35L35 66L26 35Z" fill="#fff8e1"/><path d="M35 4V35H26Z" fill="#ce644a"/><path d="M35 35H44L35 66Z" fill="#305c4c"/><circle cx="35" cy="35" r="3" fill="#ffe4a6"/></svg>
+      </div>
+      <div class="controls">
+        <button id="home" title="回到車站" aria-label="回到車站"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2V5M12 19V22M2 12H5M19 12H22"/></svg></button>
+        <button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="縮小">−</button>
+      </div>
+      <div class="credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 貢獻者</a> · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://openmaptiles.org" target="_blank" rel="noopener">OpenMapTiles</a></div>
+    </section>
+  </main>
+  <dialog id="detail" aria-labelledby="title">
+    <button class="close" aria-label="關閉">×</button>
+    <article id="content"></article>
+  </dialog>
+</body>
+</html>
