@@ -1,0 +1,10 @@
+{
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.0",
+    "sharp": "0.35.5"
+  }
+}

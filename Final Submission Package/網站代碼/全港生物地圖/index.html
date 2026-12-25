@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>香港野生鄰居｜探索地圖</title>
+  <script>document.documentElement.dataset.embed=new URLSearchParams(location.search).get('embed')||'';</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../共用/leaflet/leaflet.css">
+  <style>
+    :root{font-family:"DM Sans","Noto Sans TC",sans-serif;color:#1e382f;background:#f4f5ef;font-synthesis:none;font-optical-sizing:auto;--ink:#1e382f;--muted:#79877d;--line:#e7eae2;--green:#275a45;--soft:#f8f9f5}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 72% 0%,#e7eee4 0,transparent 36%),#f4f5ef}.shell{max-width:1600px;margin:auto;padding:28px 36px 36px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:28px}.brand{display:flex;align-items:center;gap:13px}.brand-mark{width:44px;height:44px;display:grid;place-items:center;border-radius:15px;background:#275a45;color:#f8f7ed;font-size:24px;box-shadow:0 5px 12px #275a4522}.eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#73867a;font-weight:700}.brand h1{font-size:19px;margin:3px 0 0;font-weight:700;letter-spacing:-.035em}.top-note{font-size:12px;color:#718176}.top-nav{display:flex;align-items:center;gap:8px}.top-nav a{font-size:12px;color:#496b58;text-decoration:none;padding:10px 13px;border-radius:24px;border:1px solid transparent}.top-nav a:hover{background:#fbfcf9;border-color:#e4e9e1}.top-nav .nav-submit{background:#275a45;color:white;padding-inline:16px}
+    .intro{margin:0 0 22px;display:flex;justify-content:space-between;align-items:end;gap:18px}.intro h2{font-family:"Instrument Serif","Noto Sans TC",serif;font-size:36px;letter-spacing:-.035em;font-weight:500;margin:0 0 4px;color:#213e32}.intro p{margin:0;color:#78867d;font-size:13px}.stats{display:flex;gap:8px}.stat{background:#fbfcf9;border:1px solid #e6e9e1;padding:9px 13px;border-radius:13px;font-size:11px;color:#78867d}.stat b{color:#285b45;font-size:14px;margin-right:4px}
+    .workspace{display:grid;grid-template-columns:minmax(370px,430px) minmax(0,1fr);gap:18px;align-items:stretch}.map-panel,.side-panel{background:#fbfcf9;border:1px solid #e5e9e1;border-radius:22px;overflow:hidden;box-shadow:0 12px 34px #2947350b}.map-panel{display:flex;flex-direction:column}.map-wrap{height:min(76vh,820px);min-height:570px;position:relative;background:#d7e7e5}#map{height:100%;width:100%}.map-caption{position:absolute;z-index:500;left:25px;top:21px;max-width:min(610px,75%);pointer-events:none;color:#274e42;text-shadow:0 1px 8px #e8f0e9c9}.map-caption h3{font-size:clamp(20px,2.3vw,35px);line-height:1.12;letter-spacing:-.045em;margin:0;font-weight:700}.map-caption .scientific{font-size:14px;margin:12px 0 0;color:#365c50}.map-caption .summary{font-size:13px;margin:8px 0 0;color:#365c50}.map-legend{position:absolute;z-index:500;bottom:18px;right:18px;background:#eef3e3dc;border:1px solid #f5f7eed1;border-radius:10px;padding:8px 11px;font-size:11px;color:#47675a;box-shadow:0 3px 14px #18352e13;backdrop-filter:blur(6px)}.legend-row{display:flex;align-items:center;gap:8px;margin:2px 0}.district-fill{width:11px;height:11px;background:#74a895;border:1px solid #fff;border-radius:3px;box-shadow:0 0 0 1px #628f80}.district-fill.active{background:#4f927f;box-shadow:0 0 0 1px #386d60}
+    .side-panel{display:flex;flex-direction:column;min-height:570px}.side-head{padding:22px 22px 17px;border-bottom:1px solid var(--line)}.side-top{display:flex;align-items:center;justify-content:space-between}.side-top h3{font-size:19px;margin:0;letter-spacing:-.035em;color:var(--ink)}.result-count{font-size:11px;color:#66796c;background:#edf2eb;border-radius:20px;padding:7px 11px}.side-sub{font-size:12px;color:#849087;margin:6px 0 0;line-height:1.55}.control{height:42px;border:1px solid #e1e6dd;background:#fff;border-radius:11px;padding:0 12px;color:#365348;font:inherit;font-size:12px;box-shadow:0 2px 6px #18352e06}.control:focus,.search:focus{outline:3px solid #d6e6d6;border-color:#9bbca1}.district-picker{width:100%;margin-top:16px}.search{width:100%;margin-top:9px;height:42px;border:1px solid #e1e6dd;background:#fff;border-radius:11px;padding:0 13px;font:inherit;font-size:12px;outline:none}.filter-row{padding:12px 16px;display:flex;gap:7px;overflow:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}.filter{border:1px solid #e3e8df;background:#fff;color:#6c7b70;border-radius:20px;white-space:nowrap;padding:8px 13px;font:inherit;font-size:11px;cursor:pointer;transition:background .18s,border-color .18s,color .18s}.filter:hover{border-color:#b4c8b5;color:#315740}.filter.active{background:#275a45;color:white;border-color:#275a45;box-shadow:0 3px 8px #275a4520}.animal-list{padding:8px 12px 16px;overflow:auto;max-height:calc(min(74vh,780px) - 205px);min-height:340px;scrollbar-color:#d7ded4 transparent;scrollbar-width:thin}.animal{display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border-radius:14px;cursor:pointer;border:1px solid transparent;transition:background .18s,border-color .18s,transform .18s}.animal:hover,.animal.selected{background:#f0f4ed;border-color:#e1e9de}.animal:hover{transform:translateY(-1px)}.animal img{width:68px;height:62px;object-fit:cover;border-radius:11px;background:#e8eee7}.animal .common{font-size:13px;font-weight:700;color:#294638;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.animal .latin{font-size:10px;color:#7e8b81;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:italic}.animal .meta{font-size:10px;color:#8a968c;margin-top:5px}.records{font-size:11px;color:#477154;white-space:nowrap;text-align:right;line-height:1.5}.records small{font-size:9px;color:#8b968d}.empty{padding:42px 22px;text-align:center;color:#7b8980;font-size:13px;line-height:1.7}.detail{padding:18px 22px;border-top:1px solid #e8ece5;background:#f5f7f2;display:none}.detail.open{display:block}.detail-row{display:flex;gap:14px}.detail img{width:100px;height:96px;object-fit:cover;border-radius:13px;background:#e7eee6}.detail h4{font-size:15px;margin:0 0 4px;color:#294638}.detail .latin{font-style:italic;color:#77877c;font-size:11px}.pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}.pill{background:#e8efe6;color:#4b6c55;border-radius:20px;padding:5px 9px;font-size:10px}.detail a{display:inline-block;color:#356c4c;font-size:11px;margin-top:10px}.source-note{font-size:10px;color:#849087;padding:12px 20px;border-top:1px solid #eaede7;line-height:1.55}
+    .leaflet-container{font-family:inherit;background:#a9c9c6;background-image:radial-gradient(ellipse at 18% 12%,#e4e7d9a8 0,transparent 31%),radial-gradient(ellipse at 76% 18%,#80aeb1a8 0,transparent 35%),radial-gradient(ellipse at 42% 62%,#93b9b9b8 0,transparent 39%),radial-gradient(ellipse at 84% 84%,#dce4d5a8 0,transparent 31%),linear-gradient(145deg,#cbdedb,#92b8bb 52%,#d7e3d6)}.leaflet-popup-content-wrapper{border-radius:13px;box-shadow:0 8px 28px #193c2626}.leaflet-popup-content{font-size:12px;line-height:1.6;margin:13px 15px}.leaflet-control-scale-line{background:#eef3e5dc!important;border:2px solid #345b4f!important;border-top:none!important;color:#345b4f!important;font-size:11px!important;text-shadow:none!important}.region-label{color:#2f5448;font-size:13px;font-weight:600;white-space:nowrap;text-shadow:0 1px 4px #eaf0e4,0 0 8px #eaf0e4}.region-label span{padding:2px 4px}.leaflet-control-zoom a{color:#365b46!important}.leaflet-bar{border:1px solid #dfe6dc!important;box-shadow:0 3px 12px #18352e17!important}.leaflet-bar a{background:#fbfcf6!important;border-bottom:1px solid #e6ebe3!important}
+    .workspace{height:clamp(650px,76vh,820px)}.side-panel,.map-panel{min-height:0}.side-head,.filter-row,.source-note{flex-shrink:0}.animal-list{flex:1 1 0;min-height:0;max-height:none}.detail.open{flex:0 1 auto;min-height:0;max-height:35%;overflow:auto}.detail .meta{font-size:10px;color:#849087;line-height:1.5;overflow-wrap:anywhere}.map-wrap{flex:1 1 auto;height:auto;min-height:0}
+    .citizen-section{margin-top:30px;padding:30px;background:#fbfcf9;border:1px solid #e5e9e1;border-radius:24px;box-shadow:0 12px 34px #2947350b;scroll-margin-top:20px}.citizen-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:22px}.citizen-heading h2{font-family:"Instrument Serif","Noto Sans TC",serif;font-size:34px;font-weight:500;letter-spacing:-.03em;margin:5px 0;color:#213e32}.citizen-heading p{font-size:13px;color:#78867d;margin:0}.prototype-label{white-space:nowrap;background:#f3ead8;color:#796039;border:1px solid #eadfc9;border-radius:30px;padding:8px 12px;font-size:11px}.citizen-layout{display:grid;grid-template-columns:minmax(260px,.82fr) minmax(0,1.18fr);gap:22px}.photo-uploader{min-height:330px;border:1px dashed #b9cbbb;background:#f5f8f2;border-radius:18px;display:grid;place-items:center;position:relative;overflow:hidden;cursor:pointer;text-align:center;padding:22px}.photo-uploader:hover{border-color:#71947b;background:#f1f6ef}.photo-uploader input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.photo-placeholder{color:#718578}.upload-icon{width:54px;height:54px;border-radius:17px;background:#e4ede1;color:#477354;display:grid;place-items:center;margin:0 auto 13px;font-size:24px}.photo-placeholder strong{display:block;color:#345a43;font-size:14px}.photo-placeholder small{display:block;margin-top:7px;font-size:11px;line-height:1.6}.photo-preview{display:none;width:100%;height:100%;min-height:285px;object-fit:contain;border-radius:12px}.photo-uploader.has-photo .photo-preview{display:block}.photo-uploader.has-photo .photo-placeholder{display:none}.photo-clear{display:none;position:absolute;z-index:2;right:11px;top:11px;border:0;border-radius:20px;background:#203a30e8;color:#fff;padding:8px 11px;font:inherit;font-size:11px;cursor:pointer}.photo-uploader.has-photo .photo-clear{display:block}.citizen-fields{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:15px}.field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}.field label,.field-label{font-size:12px;font-weight:600;color:#3b5847}.field input:not([type=checkbox]),.field select,.field textarea{width:100%;border:1px solid #dfe6dc;border-radius:11px;background:white;color:#304a3b;padding:11px 12px;font:inherit;font-size:12px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:#95b59a;box-shadow:0 0 0 3px #e5eee2}.field textarea{min-height:94px;resize:vertical}.field-hint{font-size:10px;color:#839087;line-height:1.5}.unknown-toggle,.consent-row{display:flex;align-items:flex-start;gap:9px;font-size:11px;color:#66786b;line-height:1.55}.unknown-toggle input,.consent-row input{accent-color:#275a45;margin-top:2px}.species-field.disabled{opacity:.5}.citizen-actions{display:flex;align-items:center;justify-content:space-between;gap:14px;grid-column:1/-1}.submit-button{border:0;border-radius:24px;background:#275a45;color:#fff;padding:12px 20px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;box-shadow:0 5px 12px #275a4522}.submit-button:hover{background:#1e4937}.submit-button:disabled{opacity:.55;cursor:wait}.submission-status{display:none;grid-column:1/-1;border:1px solid #e5e9e1;background:#f7f9f5;border-radius:13px;padding:13px 15px;font-size:12px;color:#46634f;line-height:1.6}.submission-status.visible{display:block}.submission-status strong{display:block;color:#2d543d;margin-bottom:3px}.form-error{font-size:11px;color:#a04d3f;min-height:16px}.citizen-footnote{margin-top:18px;padding-top:15px;border-top:1px solid #eaede7;font-size:10px;line-height:1.6;color:#849087}
+    @media(max-width:960px){.shell{padding:20px}.workspace{grid-template-columns:1fr;height:auto}.map-panel{height:55vh;min-height:420px}.map-wrap{height:auto;min-height:0}.side-panel{height:650px;min-height:0}.animal-list{max-height:none}.intro{align-items:start;flex-direction:column}.stats{flex-wrap:wrap}.top-note{display:none}.citizen-section{padding:24px}}
+    @media(max-width:640px){.shell{padding:13px}.brand h1{font-size:17px}.intro h2{font-size:29px}.map-head{padding:13px 15px}.map-panel{min-height:360px}.stats{width:100%}.stat{flex:1}.side-head{padding:18px 15px 14px}.filter-row{padding:10px}.animal-list{padding:6px 8px}.animal{grid-template-columns:58px minmax(0,1fr) auto;gap:9px;padding:8px}.animal img{width:58px;height:54px}.top-nav{gap:0}.top-nav a{padding:8px;font-size:10px}.citizen-section{padding:18px 14px;border-radius:18px}.citizen-heading{align-items:start;flex-direction:column}.citizen-heading h2{font-size:29px}.prototype-label{white-space:normal}.citizen-layout{grid-template-columns:1fr;gap:16px}.photo-uploader{min-height:250px}.photo-preview{min-height:210px}.citizen-fields{grid-template-columns:1fr}.field.full,.citizen-actions,.submission-status{grid-column:auto}.citizen-actions{align-items:stretch;flex-direction:column-reverse}.submit-button{width:100%}}
+    /* Naturalist's field atlas styling for the map canvas and its data overlays. */
+    .map-panel{border-color:#e1e1d0;border-radius:26px;background:#f8f6e9;box-shadow:0 18px 46px #304c3820,0 3px 8px #304c3808}
+    .map-wrap{isolation:isolate;background:#b4d1c9}
+    .map-wrap::after{position:absolute;z-index:450;inset:0;pointer-events:none;background-image:radial-gradient(#596b4930 .6px,transparent .8px);background-size:7px 7px;content:""}
+    #map{background:#b4d1c9}
+    .leaflet-container{background-color:#a9cfca;background-image:radial-gradient(ellipse at 10% 16%,#e5ead4b8 0,transparent 27%),radial-gradient(ellipse at 80% 12%,#cfe3d5a8 0,transparent 32%),radial-gradient(ellipse at 53% 79%,#8ebebaa8 0,transparent 40%),radial-gradient(ellipse at 18% 78%,#d6e6d2a6 0,transparent 30%),repeating-linear-gradient(168deg,transparent 0,transparent 27px,#f7f1db20 28px,#f7f1db20 30px,transparent 31px,transparent 53px),linear-gradient(145deg,#c9ded3,#9ac5c3 56%,#b9d6cc)}
+    .map-caption{left:22px;top:20px;display:flex;align-items:center;gap:12px;max-width:min(410px,calc(100% - 42px));padding:13px 17px 14px 13px;border:1px solid #fff9e6;border-radius:20px;background:#fffdf1e8;box-shadow:0 9px 26px #314a3426,0 2px 4px #314a3410;text-shadow:none;backdrop-filter:blur(10px);pointer-events:none}
+    .map-species-thumb{width:57px;height:57px;flex:0 0 57px;display:grid;place-items:center;overflow:hidden;border-radius:16px;background:linear-gradient(145deg,#d9e7c8,#b6d2bd);color:#477958;box-shadow:inset 0 0 0 1px #ffffff94}
+    .map-species-thumb svg{width:34px;height:34px}
+    .map-species-thumb img{display:none;width:100%;height:100%;object-fit:cover}
+    .map-species-thumb.has-photo img{display:block}
+    .map-species-thumb.has-photo svg{display:none}
+    .map-caption-copy{min-width:0}
+    .map-eyebrow{display:flex;align-items:center;gap:6px;margin-bottom:4px;color:#75866e;font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+    .map-eyebrow i{width:6px;height:6px;border-radius:50%;background:#84a66f;box-shadow:0 0 0 3px #e4ecd9}
+    .map-caption h3{font-family:"Instrument Serif","Noto Sans TC",serif;font-size:clamp(21px,2.3vw,30px);line-height:1.05;letter-spacing:-.035em;color:#294937;font-weight:600}
+    .map-caption .scientific{font-size:12px;margin:5px 0 0;color:#557260;font-style:italic}
+    .map-caption .summary{font-size:11px;line-height:1.45;margin:5px 0 0;color:#6b7c6c}
+    .map-compass{position:absolute;z-index:500;top:22px;right:23px;width:50px;height:50px;display:grid;place-items:center;border:1px solid #fff9e6;border-radius:50%;background:#fffdf1db;color:#547957;box-shadow:0 5px 16px #314a341c;backdrop-filter:blur(7px);pointer-events:none}
+    .map-compass svg{width:32px;height:32px}
+    .map-legend{right:20px;bottom:20px;min-width:205px;padding:12px 14px;border:1px solid #fff9e6;border-radius:15px;background:#fffdf0e8;color:#4a6650;box-shadow:0 8px 22px #314a3426;backdrop-filter:blur(9px)}
+    .legend-row{gap:8px;margin:0;font-size:10px;font-weight:600}
+    .district-fill{width:10px;height:10px;border:2px solid #fff7df;border-radius:50%;background:#e5b95f;box-shadow:0 0 0 1px #b98839}
+    .district-fill.active{background:#4f8056;box-shadow:0 0 0 1px #315e42}
+    .legend-scale{display:none;align-items:center;gap:8px;margin-top:9px;color:#89917e;font-size:9px}
+    .map-wrap.has-observations .legend-scale{display:flex}
+    .legend-gradient{height:8px;flex:1;border-radius:8px;background:linear-gradient(90deg,#efd38a,#a4bd7e,#477b55);box-shadow:inset 0 0 0 1px #ffffffa8}
+    .map-wrap.has-observations .map-legend{min-width:220px}
+    .region-label{color:#405f47;font-size:12px;font-weight:700;letter-spacing:.04em;text-shadow:none}
+    .region-label span{display:block;padding:5px 9px;border:1px solid #fff9e8;border-radius:999px;background:#fffdf0dc;box-shadow:0 3px 9px #304b371b;backdrop-filter:blur(5px)}
+    .district-region-label{color:#365c43;font-size:10px;font-weight:700;letter-spacing:0}
+    .district-region-label span{display:block;width:max-content;max-width:88px;margin:auto;padding:4px 7px;border-color:#edf0df;background:#fffdf0ee;box-shadow:0 2px 7px #304b3720}
+    .leaflet-control-zoom{margin:0 20px 74px 0!important;overflow:hidden;border-radius:13px!important}
+    .leaflet-control-zoom a{width:35px!important;height:35px!important;line-height:34px!important;color:#496747!important;font-size:19px!important}
+    .leaflet-control-scale{margin:0 0 20px 20px!important}
+    .leaflet-control-scale-line{padding:3px 6px 2px!important;border-color:#4c6e50!important;background:#fffdf0dc!important;color:#4b664e!important;font-size:10px!important;box-shadow:0 3px 10px #304b3714}
+    .leaflet-bar{border:1px solid #fff7e5!important;box-shadow:0 4px 14px #304b3726!important}
+    .leaflet-bar a{background:#fffdf1!important;border-color:#e7e4d3!important}
+    .leaflet-popup-content-wrapper{border:1px solid #efe9d2;border-radius:14px;background:#fffdf4;box-shadow:0 10px 30px #2946382b}
+    .leaflet-popup-content{color:#385742;font-size:12px}
+    .leaflet-popup-tip{background:#fffdf4}
+    @media(max-width:640px){.map-caption{left:12px;top:12px;gap:9px;max-width:calc(100% - 74px);padding:10px 12px 11px 10px;border-radius:16px}.map-species-thumb{width:44px;height:44px;flex-basis:44px;border-radius:13px}.map-species-thumb svg{width:28px;height:28px}.map-caption h3{font-size:21px}.map-caption .summary{font-size:10px}.map-caption .scientific{font-size:10px;margin-top:3px}.map-eyebrow{font-size:8px}.map-compass{top:13px;right:13px;width:42px;height:42px}.map-compass svg{width:27px;height:27px}.map-legend{right:12px;bottom:13px;min-width:175px;padding:10px 12px}.map-wrap.has-observations .map-legend{min-width:190px}.leaflet-control-zoom{margin:0 12px 66px 0!important}.leaflet-control-scale{margin:0 0 13px 12px!important}}
+    :root{color:#334b39;background:#f7f4e9;--ink:#344a38;--muted:#85907c;--line:#e4e3d3;--green:#59784b;--soft:#fbfaf2}
+    body{background-color:#f7f4e9;background-image:radial-gradient(#8b96701a .65px,transparent .8px),radial-gradient(ellipse at 15% 0%,#e8eddb 0,transparent 40%);background-size:7px 7px,auto}
+    .shell{max-width:1740px;padding:24px 34px 36px}
+    header{margin-bottom:22px}
+    .brand-mark{border-radius:50%;background:#68865a;box-shadow:0 5px 12px #52714625}
+    .top-nav a{color:#65785c}
+    .top-nav .nav-submit{background:#68865a}
+    .intro{margin-bottom:20px}
+    .intro h2{font-family:"Instrument Serif","Noto Sans TC",serif;font-size:clamp(30px,3vw,41px);color:#293b2d;letter-spacing:-.035em}
+    .intro p{color:#818d7a}
+    .stat{background:#fbfaf1d9;border-color:#e3e1d0;border-radius:24px}
+    .stat b{color:#68865a}
+    .workspace{height:clamp(650px,75vh,840px);grid-template-columns:minmax(290px,330px) minmax(0,1fr);gap:0;overflow:hidden;border:1px solid #d5ddc5;border-radius:28px;background:#faf9ef;box-shadow:0 22px 60px #41543818,0 3px 9px #41543808}
+    .side-panel{min-height:0;border:0;border-right:1px solid #d8ddca;border-radius:0;background:#fbfaf2ea;box-shadow:none}
+    .side-head{padding:25px 22px 17px;border-color:#e9e6d8}
+    .side-top h3{font-family:"Instrument Serif","Noto Sans TC",serif;font-size:23px;font-weight:500;color:#374b39}
+    .result-count{background:#edf0e1;color:#738360}
+    .side-sub{margin-top:7px;color:#89917f;font-size:11px}
+    .control,.search{border-color:#d8dec9;border-radius:14px;background:#fffef7dc;box-shadow:0 3px 10px #43563808}
+    .filter-row{padding:12px 15px;border-color:#e9e6d8;background:#fbfaf2}
+    .filter{border-color:#e2e4d5;background:#fffef6;color:#78826e}
+    .filter.active{background:#e4ecd7;border-color:#b2c39d;color:#57734b;box-shadow:inset 0 0 0 1px #c6d4b5}
+    .animal-list{padding:8px 13px 12px;scrollbar-color:#d5dcc8 transparent}
+    .animal{grid-template-columns:62px minmax(0,1fr) auto;gap:11px;padding:11px 9px;border-radius:17px}
+    .animal:hover,.animal.selected{background:#f2f3e6;border-color:#d8dfc8}
+    .animal.selected{box-shadow:inset 3px 0 #819a67}
+    .animal img{width:60px;height:60px;border:3px solid #fffef5;border-radius:50%;box-shadow:0 2px 8px #43563818}
+    .animal .common{color:#3a503d}
+    .animal .latin,.animal .meta{color:#8a917f}
+    .records{color:#687f54}
+    .source-note{padding:11px 17px;border-color:#e9e6d8;color:#939887;font-size:9px}
+    .map-panel{min-height:0;border:0;border-radius:0;background:#d9eceb;box-shadow:none}
+    .map-wrap{height:auto;min-height:0;flex:1 1 auto;background:#dceeed}
+    #map{background:#dceeed}
+    .leaflet-container{background-color:#dceeed;background-image:radial-gradient(#fff8 0.65px,transparent .9px),radial-gradient(ellipse at 22% 28%,#ecf4e5aa 0,transparent 36%),radial-gradient(ellipse at 75% 78%,#bfdfd8a8 0,transparent 40%),repeating-linear-gradient(0deg,transparent 0,transparent 47px,#ffffff20 48px,#ffffff20 49px,transparent 50px,transparent 95px),linear-gradient(145deg,#e5f1ec,#cfe7e5 58%,#daece4);background-size:6px 6px,auto,auto,auto,auto}
+    .map-caption{top:23px;left:25px;max-width:min(400px,calc(100% - 86px));border-color:#f7f5e8;border-radius:18px;background:#fbfaf0e8;box-shadow:0 8px 24px #43543820}
+    .map-caption h3{font-size:clamp(22px,2vw,29px);font-weight:500}
+    .map-caption .summary{color:#7e8877}
+    .map-compass{top:23px;right:24px}
+    .map-legend{right:auto;left:132px;bottom:22px;background:#fbfaf0e5}
+    .legend-gradient{background:linear-gradient(90deg,#e8d18f,#a9c184,#638a59)}
+    .region-label{color:#64775b;font-family:"Instrument Serif","Noto Sans TC",serif;font-size:14px;font-weight:500;letter-spacing:.03em;opacity:.82}
+    .region-label span{border-color:#f6f4e4bd;background:#f8f7e8a8;box-shadow:0 2px 7px #45583b12;backdrop-filter:blur(3px)}
+    .district-region-label{font-family:"DM Sans","Noto Sans TC",sans-serif;font-size:10px;font-weight:600;color:#5e7257;opacity:.88}
+    .district-region-label span{border-color:#f4f3e8;background:#fbfaefec;box-shadow:0 2px 7px #45583b19}
+    .nature-symbol{border:0;background:none}
+    .nature-symbol svg{display:block;width:48px;height:46px;overflow:visible;opacity:.3;filter:drop-shadow(0 2px 2px #62785021)}
+    .animal-sticker-icon{border:0;background:none;transition:opacity .18s}
+    .animal-sticker{position:relative;display:grid;width:52px;height:58px;place-items:center;padding:4px 4px 10px;border:2px solid #fffdf3;border-radius:13px 14px 12px 11px;background:#fffdf1;box-shadow:0 5px 12px #35432c34,0 1px 2px #35432c22;transform:rotate(-4deg);transition:transform .22s cubic-bezier(.2,.75,.3,1.4),box-shadow .2s;cursor:pointer}
+    .animal-sticker::after{position:absolute;right:-3px;bottom:-2px;z-index:-1;width:100%;height:100%;border:1px solid #e8e4d1;border-radius:12px;background:#f3efde;content:"";transform:rotate(7deg)}
+    .animal-sticker img{display:block;width:40px;height:40px;object-fit:cover;border-radius:9px;background:#e7ebd9}
+    .animal-sticker-count{position:absolute;right:-7px;top:-8px;min-width:20px;height:20px;padding:0 5px;border:2px solid #fffdf2;border-radius:12px;background:#829762;color:white;font-size:9px;font-weight:700;line-height:16px;text-align:center;box-shadow:0 2px 5px #43543835}
+    .animal-sticker.is-featured{width:59px;height:65px;padding:4px 4px 10px}
+    .animal-sticker.is-featured img{width:47px;height:47px}
+    .animal-sticker.is-primary{transform:rotate(0) scale(1.19);box-shadow:0 9px 20px #35432c42,0 0 0 4px #fff9dfb3}
+    .animal-sticker-icon:hover .animal-sticker{transform:rotate(0) scale(1.2);z-index:800}
+    .animal-sticker.arrive{animation:sticker-arrive .52s cubic-bezier(.2,.75,.3,1.35) both}
+    @keyframes sticker-arrive{0%{transform:rotate(-4deg) scale(.8)}65%{transform:rotate(1deg) scale(1.27)}100%{transform:rotate(0) scale(1.13)}}
+    .leaflet-control-zoom{margin:0 20px 20px 0!important}
+    .leaflet-control-scale{margin:0 0 20px 20px!important}
+    .leaflet-control-zoom,.leaflet-control-zoom a{border-color:#e4e4d4!important}
+    .map-observation-card{position:absolute;z-index:650;top:112px;right:24px;width:min(292px,calc(100% - 40px));max-height:calc(100% - 166px);overflow:auto;border:1px solid #f0ecd8;border-radius:22px;background:#fffdf5;box-shadow:0 18px 42px #30412c31,0 3px 9px #30412c12;color:#394e3b;animation:card-appear .34s cubic-bezier(.2,.7,.25,1.05) both}
+    .map-observation-card[hidden]{display:none}
+    @keyframes card-appear{from{opacity:0;transform:translateY(9px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+    .observation-close{position:absolute;z-index:2;top:11px;right:11px;width:31px;height:31px;border:1px solid #fff;background:#fffdf1df;border-radius:50%;color:#66775e;font-size:20px;line-height:24px;cursor:pointer;box-shadow:0 2px 8px #24311c1f}
+    .observation-photo-wrap{position:relative;height:160px;padding:10px 10px 0}
+    .observation-photo-wrap img{width:100%;height:100%;object-fit:cover;border-radius:15px;background:#e8eddc}
+    .observation-category{position:absolute;left:20px;bottom:10px;padding:6px 10px;border:1px solid #fffdf3;border-radius:20px;background:#fffdf0ed;color:#647b52;font-size:10px;font-weight:700;box-shadow:0 2px 7px #27311a19}
+    .observation-content{padding:14px 17px 15px}
+    .observation-eyebrow{display:flex;align-items:center;justify-content:space-between;color:#9a9d88;font-size:9px;font-weight:700;letter-spacing:.12em}
+    .observation-eyebrow span{letter-spacing:0}
+    .observation-content h4{margin:7px 0 2px;color:#344a37;font-family:"Instrument Serif","Noto Sans TC",serif;font-size:25px;font-weight:500;line-height:1.15}
+    .observation-title-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:7px 0 2px}
+    .observation-title-row h4{margin:0;min-width:0}
+    .observation-scientific{margin:0;color:#828a78;font-size:10px;font-style:italic;line-height:1.45}
+    .observation-save{display:inline-flex;align-items:center;gap:5px;flex:none;padding:6px 10px;border:1px solid #aebf9d;border-radius:18px;background:#e8efdd;color:#365d3d;font:600 10px/1.2 "PingFang TC",system-ui,sans-serif;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+    .observation-save:hover{background:#dfe9d2;border-color:#8fa67d;transform:translateY(-1px)}
+    .observation-save[aria-pressed="true"]{background:#dce8d1;color:#365a3e;border-color:#9eb58d}
+    .observation-save:focus-visible{outline:2px solid #66815a;outline-offset:2px}
+    .observation-facts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+    .observation-facts span{padding:5px 8px;border:1px solid #e5e8d6;border-radius:18px;background:#f3f5e8;color:#6f805b;font-size:9px}
+    .observation-habitat{margin-top:13px;padding:11px 12px;border-radius:14px;background:#f7f6eb}
+    .observation-habitat h5{margin:0 0 5px;color:#5c7050;font-size:10px;font-weight:700}
+    .observation-habitat p{margin:0;color:#7c8574;font-size:10px;line-height:1.6}
+    .observation-districts{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+    .observation-districts span{padding:4px 7px;border:1px solid #e1e5d3;border-radius:15px;color:#71815f;font-size:9px}
+    .observation-link{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:11px;border-top:1px solid #ece9da;color:#5f794f;font-size:11px;font-weight:600;text-decoration:none}
+    .observation-link:hover{color:#3e623d}
+    .observation-credit{margin:9px 0 0;color:#a0a18f;font-size:8px;line-height:1.45}
+    .dataset-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:14px}
+    .dataset-action{border:1px solid #d9dfca;border-radius:18px;background:#fffef6;padding:8px 12px;color:#5f7651;font:inherit;font-size:10px;cursor:pointer}
+    .dataset-action:hover{border-color:#aabf91;background:#f4f5e8}
+    @media(max-width:960px){.shell{padding:20px}.workspace{height:auto;grid-template-columns:1fr}.side-panel{height:520px;border-right:0;border-bottom:1px solid #d8ddca}.map-panel{height:70vh;min-height:540px}.map-wrap{min-height:0}.intro{align-items:start}}
+    @media(max-width:640px){.shell{padding:12px}.workspace{border-radius:21px}.side-panel{height:480px}.map-panel{height:66vh;min-height:460px}.map-caption{left:12px;top:12px;max-width:calc(100% - 68px);padding:9px 11px 10px 9px;gap:8px}.map-species-thumb{width:42px;height:42px;flex-basis:42px}.map-compass{top:13px;right:12px}.map-observation-card{top:86px;right:12px;width:min(276px,calc(100% - 24px));max-height:calc(100% - 145px)}.observation-photo-wrap{height:135px}.map-legend{left:12px;right:auto;bottom:62px}.leaflet-control-zoom{margin:0 12px 12px 0!important}.leaflet-control-scale{margin:0 0 12px 12px!important}.animal-sticker{width:46px;height:52px}.animal-sticker img{width:34px;height:34px}.animal-sticker.is-featured{width:52px;height:58px}.animal-sticker.is-featured img{width:40px;height:40px}}
+    html[data-embed="atlas"],html[data-embed="atlas"] body{height:100%;min-height:0;overflow:hidden}
+    html[data-embed="atlas"] body{background:#edf3e9}
+    html[data-embed="atlas"] .shell{width:100%;max-width:none;height:100%;padding:0}
+    html[data-embed="atlas"] .shell>header,html[data-embed="atlas"] .intro,html[data-embed="atlas"] .citizen-section{display:none!important}
+    html[data-embed="atlas"] .workspace{height:100%;margin:0;grid-template-columns:minmax(310px,34%) minmax(0,1fr);gap:0;border-radius:18px}
+    html[data-embed="atlas"] .side-panel,html[data-embed="atlas"] .map-panel{height:100%;min-height:0;border-radius:0}
+    html[data-embed="atlas"] .side-panel{border-radius:18px 0 0 18px}
+    html[data-embed="atlas"] .map-panel{border-radius:0 18px 18px 0}
+    html[data-embed="my-map"] body{min-height:0;background:#f8f6e9}
+    html[data-embed="my-map"] .shell{width:100%;max-width:none;padding:8px}
+    html[data-embed="my-map"] .shell>header,html[data-embed="my-map"] .intro,html[data-embed="my-map"] .workspace{display:none!important}
+    html[data-embed="my-map"] .citizen-section{margin:0;padding:22px;border:0;box-shadow:none;background:#fbfcf9}
+    html[data-embed="my-map"] .citizen-heading{display:none}
+    @media(max-width:760px){html[data-embed="atlas"] .workspace{grid-template-columns:1fr;grid-template-rows:minmax(260px,42%) minmax(0,1fr)}html[data-embed="atlas"] .side-panel{height:auto;border-radius:18px 18px 0 0;border-bottom:0}html[data-embed="atlas"] .map-panel{height:auto;border-radius:0 0 18px 18px}html[data-embed="my-map"] .citizen-section{padding:16px 12px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header><div class="brand"><div class="brand-mark">⌖</div><div><div class="eyebrow">Hong Kong wildlife atlas</div><h1>香港野生鄰居</h1></div></div><nav class="top-nav"><a href="#explore">探索地圖</a><a class="nav-submit" href="#citizen-submit">市民隨手拍</a></nav></header>
+    <section class="intro"><div><h2>一起找找，牠們在哪裡？</h2><p>沿山邊到海岸，認識住在我們身邊的野生鄰居。</p></div><div class="stats"><div class="stat"><b id="species-total">—</b>物種</div><div class="stat"><b id="cell-total">—</b><span id="cell-total-label">分布網格</span></div><div class="stat"><b>18</b>個地區</div></div></section>
+    <section id="explore" class="workspace">
+      <aside class="side-panel"><div class="side-head"><div class="side-top"><h3 id="list-title">附近的牠們</h3><span class="result-count" id="result-count">載入中</span></div><p class="side-sub" id="list-sub">選擇地區或按類別探索動物觀察紀錄。</p><select id="district-select" class="control district-picker" aria-label="選擇地區" disabled><option value="">全港總覽</option></select><input id="search" class="search" type="search" placeholder="搜尋中英文物種名稱" aria-label="搜尋物種" disabled></div><nav class="filter-row" id="filters" aria-label="動物類別"></nav><div class="animal-list" id="animal-list"><div class="empty">正在載入物種與分布資料…</div></div></aside>
+      <div class="map-panel"><div class="map-wrap" id="map-wrap"><div id="map"></div><div class="map-caption"><div class="map-species-thumb" id="map-species-thumb"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M31.5 8.5C20 8 11.2 12.7 9.2 21.1c-1.4 5.8 2.1 10.4 7 9.8 8.5-1.1 13.7-10.3 15.3-22.4Z" fill="#6C956B"/><path d="M8 33c5.4-9.7 11-15.1 20.7-20.7" stroke="#477453" stroke-width="2.2" stroke-linecap="round"/><path d="M19 21.5c-2.4-2.2-5-3-7.6-2.8M24.3 16.2c2.3.2 4.6 1.1 6.4 2.8" stroke="#DDE8CB" stroke-width="1.6" stroke-linecap="round"/></svg><img id="map-species-photo" alt=""></div><div class="map-caption-copy"><div class="map-eyebrow"><i></i><span>Hong Kong wildlife atlas</span></div><h3 id="map-title">香港野生生物分布</h3><p id="map-scientific" class="scientific"></p><p id="map-summary" class="summary">點選地圖上的小鄰居，展開觀察筆記。</p></div></div><div class="map-compass" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="14" stroke="#9FB18C" stroke-width="1.2"/><path d="m18 4 3.2 12.1L18 18l-3.2-1.9L18 4Z" fill="#73966B"/><path d="m18 32-3.2-12.1L18 18l3.2 1.9L18 32Z" fill="#DFB966"/><circle cx="18" cy="18" r="2" fill="#456C50"/><path d="M18 1.8v3M18 31.2v3M1.8 18h3M31.2 18h3" stroke="#829879" stroke-width="1.2" stroke-linecap="round"/></svg></div><div class="map-legend"><div class="legend-row"><i id="map-legend-mark" class="district-fill"></i><span id="map-legend-text">觀察記錄</span></div><div class="legend-scale"><span>較少</span><i class="legend-gradient"></i><span>較多</span></div></div><aside id="map-observation-card" class="map-observation-card" aria-live="polite" hidden><button id="close-observation-card" class="observation-close" type="button" aria-label="關閉觀察卡">×</button><div class="observation-photo-wrap"><img id="observation-photo" alt=""><span id="observation-category" class="observation-category"></span></div><div class="observation-content"><div class="observation-eyebrow">觀察筆記 <span id="observation-record-count"></span></div><div class="observation-title-row"><h4 id="observation-name"></h4><button type="button" id="observation-save" class="observation-save" aria-pressed="false">＋ 加入收藏</button></div><p id="observation-scientific" class="observation-scientific"></p><div class="observation-facts"><span id="observation-iucn"></span><span id="observation-cell-count"></span></div><section class="observation-habitat"><h5>棲息環境</h5><p id="observation-habitat-text"></p><div id="observation-districts" class="observation-districts"></div></section><a id="observation-link" class="observation-link" target="_blank" rel="noopener">認識這位鄰居 <span>↗</span></a><p id="observation-credit" class="observation-credit"></p></div></aside></div></div>
+    </section>
+    <section id="citizen-submit" class="citizen-section">
+      <div class="citizen-heading"><div><div class="eyebrow">Community field notes</div><h2>市民隨手拍</h2><p>記下你在香港遇見的野生動物，讓每次觀察成為生態記錄。</p></div><span id="prototype-label" class="prototype-label">功能原型 · 尚未連接雲端審核</span></div>
+      <form id="citizen-form" class="citizen-layout">
+        <div class="observation-photo-column" role="group" aria-labelledby="observation-photo-heading">
+          <h3 id="observation-photo-heading" class="observation-panel-heading"><span class="observation-step" aria-hidden="true">01</span>加入照片</h3>
+          <div id="photo-uploader" class="photo-uploader">
+            <input id="citizen-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required aria-label="上傳動物照片" aria-describedby="photo-help">
+            <span class="photo-placeholder">
+              <svg class="upload-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M12 19h10l4-7h13l4 7h9a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H12a5 5 0 0 1-5-5V24a5 5 0 0 1 5-5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="35" r="11" stroke="currentColor" stroke-width="2"/><path d="M46 26h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <strong>點選上傳動物照片</strong>
+              <small id="photo-help">JPG、PNG 或 WebP<br>一張照片，上限 10 MB</small>
+            </span>
+            <img id="photo-preview" class="photo-preview" alt="照片預覽">
+            <button id="clear-photo" class="photo-clear" type="button">移除照片</button>
+          </div>
+          <p id="photo-selection-info" class="photo-selection-info" role="status" hidden></p>
+          <p class="observation-photo-hint">選一張看得見動物外形的照片，<br>認不出物種也可以記錄。</p>
+          <aside class="observation-care-note">
+            <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M25 6C15 5 7 10 8 18c1 7 10 8 14 1 2-4 2-9 3-13Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 27c2-7 6-12 13-16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <p><strong>讓偶遇保持自然</strong><span>與動物保持距離，不餵食、不打擾。</span></p>
+          </aside>
+        </div>
+        <div class="observation-information" role="group" aria-labelledby="observation-information-heading">
+          <h3 id="observation-information-heading" class="observation-panel-heading"><span class="observation-step" aria-hidden="true">02</span>記下這次偶遇</h3>
+          <div class="citizen-fields">
+            <div class="field"><label for="observed-at">拍攝日期與時間<span class="field-requirement">必填</span></label><input id="observed-at" name="observed_at" type="datetime-local" required></div>
+            <div class="field"><label for="observed-district">在哪一區？<span class="field-requirement">必填</span></label><select id="observed-district" name="district" required aria-describedby="district-privacy"><option value="">選擇香港地區</option></select><span id="district-privacy" class="field-hint">只需選擇地區，毋須提供精確位置。</span></div>
+            <div class="field full species-field" id="species-field"><label for="species-search">遇見甚麼動物？<span class="field-requirement">選填</span></label><input id="species-search" name="species_search" list="species-options" autocomplete="off" placeholder="輸入中文名或學名" aria-describedby="species-search-help"><datalist id="species-options"></datalist><span id="species-search-help" class="field-hint">可從物種清單選擇，名稱仍可在審核時修正。</span></div>
+            <label class="unknown-toggle field full"><input id="species-unknown" name="species_uncertain" type="checkbox"><span>我不確定是甚麼動物</span></label>
+            <div class="field full"><label for="observation-notes">還想記下甚麼？<span class="field-requirement">選填</span></label><textarea id="observation-notes" name="notes" rows="3" maxlength="800" placeholder="例如看見幾隻、牠在做甚麼、附近的環境……" aria-describedby="observation-notes-help"></textarea><span id="observation-notes-help" class="field-hint">請勿填寫個人聯絡資料。</span></div>
+          </div>
+        </div>
+        <div class="observation-submit-area">
+          <div class="observation-consent">
+            <h3 class="observation-panel-heading"><span class="observation-step" aria-hidden="true">03</span>確認分享</h3>
+            <label class="consent-row field"><input id="publication-consent" type="checkbox" required><span>我確認有權提交這張照片，並同意照片及地區資料在審核通過後用於生態教育展示。<small>公開資料只顯示大約地區。</small></span></label>
+          </div>
+          <div class="citizen-actions"><button id="submit-observation" class="submit-button" type="submit">預覽提交資料</button><span id="form-error" class="form-error" role="alert"></span></div>
+        </div>
+        <div id="submission-status" class="submission-status" role="status" aria-live="polite"></div>
+      </form>
+      <p id="citizen-footnote" class="citizen-footnote">尚未設定公開 anon key 時，提交只會顯示本機預覽，不會上傳或進入審核隊列。連接 Supabase 後，照片會先存入私有空間，再建立待審核記錄。</p>
+    </section>
+  </main>
+  <link rel="stylesheet" href="./reel.css?v=organized1">
+  <link rel="stylesheet" href="./atlas-design.css?v=organized1">
+  <link rel="stylesheet" href="../我的地圖/observation-form.css?v=20261220-notebook">
+  <script src="../共用/notebook-store.js?v=20261220-notebook"></script>
+  <script defer src="../我的地圖/observation-form.js?v=20261220-notebook"></script>
+  <script src="../共用/leaflet/leaflet.js"></script>
+  <script src="../共用/hong-kong-geometry.js"></script>
+  <script src="./reel.js?v=organized1"></script>
+  <script src="../共用/supabase-config.js"></script>
+  <script src="../共用/map-page.js?v=20261220-notebook"></script>
+</body>
+</html>

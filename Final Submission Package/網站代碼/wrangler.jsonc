@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wild-hong-kong-v2",
+  "compatibility_date": "2026-12-19",
+  "assets": {
+    "directory": ".",
+    "not_found_handling": "404-page"
+  }
+}

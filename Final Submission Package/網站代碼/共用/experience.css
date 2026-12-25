@@ -1,0 +1,21 @@
+:root { --body-font: "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body { caret-color: #315d3d; }
+::selection { background: #e9db9a; color: #293c31; }
+a, button { -webkit-tap-highlight-color: transparent; }
+a:focus-visible, button:focus-visible { outline: 2px solid #315d3d; outline-offset: 5px; }
+.hero-invitation { color: #52664e; font: 400 clamp(14px, 1.2vw, 17px)/1.8 var(--body-font); margin: 14px 0 0; }
+.hero-discovery { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 50%; padding: 0; background: transparent; color: #293c31; cursor: pointer; pointer-events: auto; }
+.hero-discovery span { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%) translateY(3px); padding: 5px 10px; border: 1px solid #c7d2b9; border-radius: 8px; background: #fffdf3; font: 13px/1.5 var(--body-font); white-space: nowrap; opacity: 0; transition: opacity .16s, transform .16s; }
+.hero-discovery:hover span, .hero-discovery:focus-visible span { opacity: 1; transform: translateX(-50%) translateY(0); }
+.hero-discovery:focus-visible { outline-offset: 1px; }
+#site-feedback { position: fixed; z-index: 12000; bottom: 91px; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(560px, calc(100vw - 40px)); margin: 0; padding: 13px 20px; border: 1px solid #b9c7ad; border-radius: 10px; background: #fffef5; color: #31523a; box-shadow: 0 5px 20px #293c3115; font: 14px/1.7 var(--body-font); }
+#site-confirmation { width: min(410px, calc(100vw - 40px)); padding: 28px; border: 1px solid #b9c7ad; border-radius: 15px; background: #fffdf3; color: #293c31; }
+#site-confirmation::backdrop { background: #213a304d; }
+#site-confirmation h2 { font: 600 20px/1.5 var(--body-font); margin: 0 0 12px; }
+#site-confirmation p { font: 14px/1.8 var(--body-font); color: #5c705e; margin: 0 0 24px; }
+#site-confirmation form > div { display: flex; justify-content: flex-end; gap: 12px; }
+#site-confirmation button { min-height: 42px; border: 1px solid #b9c7ad; border-radius: 8px; background: #fffdf3; padding: 8px 16px; color: #315d3d; font: 14px/1.5 var(--body-font); cursor: pointer; }
+#site-confirmation .confirmation-accept { color: #fffdf3; background: #315d3d; border-color: #315d3d; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .hero-discovery span { transition: none; } }
